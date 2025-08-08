@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>📚 Book Search App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background-color: #ad4200;
+      color: white;
+      padding: 25px;
+    }
+
+    input {
+      width: 300px;
+      padding: 10px;
+      margin-top: 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-left: 10px;
+      background-color: #004aad;
+      color: white;
+      border: none;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #00338c;
+    }
+
+    .results {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 30px;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      width: 200px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .card img {
+      height: 250px;
+      width: auto;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin: 10px 0 5px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .card a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      background-color: #004aad;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+
+    .card a:hover {
+      background-color: #00338c;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📖 Book Search App</h1>
+    <p>Search for books using title or author</p>
+  </header>
+
+  <input type="text" id="searchBox" placeholder="Enter book title or keyword..." />
+  <button onclick="searchBooks()">Search</button>
+
+  <div class="results" id="results"></div>
+
+  <script>
+    async function searchBooks() {
+      const query = document.getElementById("searchBox").value.trim();
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+
+      if (!query) {
+        alert("Please enter a search term.");
+        return;
+      }
+
+      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.docs.length === 0) {
+          resultsDiv.innerHTML = "<p>No books found.</p>";
+          return;
+        }
+
+        data.docs.slice(0, 10).forEach(book => {
+          const title = book.title || "Untitled";
+          const author = (book.author_name && book.author_name[0]) || "Unknown";
+          const coverId = book.cover_i;
+          const key = book.key;
+
+          const imgSrc = coverId
+            ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+            : "https://via.placeholder.com/150x250?text=No+Cover";
+
+          const bookURL = `https://openlibrary.org${key}`;
+
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <img src="${imgSrc}" alt="${title}">
+            <h3>${title}</h3>
+            <p>by ${author}</p>
+            <a href="${bookURL}" target="_blank">View</a>
+          `;
+
+          resultsDiv.appendChild(card);
+        });
+      } catch (error) {
+        resultsDiv.innerHTML = "<p>Error fetching book data.</p>";
+        console.error("Error:", error);
+      }
+    }
+  </script>
+
+</body>
+</html>
